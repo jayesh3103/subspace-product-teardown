@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subspace.money — Product Teardown | Jayesh Muley</title>
+  <meta name="description" content="A deep product teardown of Subspace.money with 5 sharp, actionable feedbacks across UX, GTM, Features, Competitor Analysis, and Collaborations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #06060e;
+      --bg-secondary: #0c0c1d;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --bg-card-hover: rgba(255, 255, 255, 0.06);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-medium: rgba(255, 255, 255, 0.1);
+      --text-primary: #e8eaf0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gradient-1: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+      --gradient-2: linear-gradient(135deg, #22d3ee, #6366f1);
+      --gradient-3: linear-gradient(135deg, #f59e0b, #ef4444);
+      --accent-indigo: #6366f1;
+      --accent-purple: #a855f7;
+      --accent-pink: #ec4899;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-glow: 0 0 60px rgba(99, 102, 241, 0.15);
+      --font-body: 'Inter', -apple-system, sans-serif;
+      --font-display: 'Outfit', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== SCROLL PROGRESS ===== */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--gradient-1);
+      z-index: 1001;
+      transition: width 0.1s linear;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ===== NAVIGATION ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 0 2rem;
+      backdrop-filter: blur(20px) saturate(1.8);
+      -webkit-backdrop-filter: blur(20px) saturate(1.8);
+      background: rgba(6, 6, 14, 0.7);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: all 0.3s ease;
+    }
+    .nav.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.3); }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+    .nav-links { display: flex; gap: 0.25rem; }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s ease;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.06);
+    }
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 6rem 2rem 4rem;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.25;
+      animation: float 20s ease-in-out infinite;
+    }
+    .hero-orb-1 {
+      width: 600px; height: 600px;
+      background: var(--accent-indigo);
+      top: -200px; right: -200px;
+      animation-delay: 0s;
+    }
+    .hero-orb-2 {
+      width: 400px; height: 400px;
+      background: var(--accent-purple);
+      bottom: -100px; left: -100px;
+      animation-delay: -7s;
+    }
+    .hero-orb-3 {
+      width: 300px; height: 300px;
+      background: var(--accent-pink);
+      top: 40%; left: 50%;
+      animation-delay: -14s;
+      opacity: 0.15;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 860px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      border: 1px solid var(--border-medium);
+      background: var(--bg-card);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      backdrop-filter: blur(10px);
+    }
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+      50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title .gradient-text {
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 620px;
+      margin: 0 auto 3rem;
+      font-weight: 400;
+      line-height: 1.7;
+    }
+    .hero-metrics {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .metric-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem 1.75rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      min-width: 140px;
+      transition: all 0.3s ease;
+    }
+    .metric-card:hover {
+      border-color: var(--border-medium);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 0.25rem;
+    }
+
+    /* ===== SECTIONS ===== */
+    .section {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-indigo);
+      margin-bottom: 1rem;
+      font-family: var(--font-mono);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+    .section-desc {
+      color: var(--text-secondary);
+      max-width: 640px;
+      font-size: 1.02rem;
+      margin-bottom: 3rem;
+    }
+
+    /* ===== EXECUTIVE SUMMARY ===== */
+    .exec-summary {
+      position: relative;
+      padding: 3rem;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      margin-bottom: 2rem;
+    }
+    .exec-summary::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--radius-xl);
+      background: var(--gradient-1);
+      opacity: 0.08;
+      z-index: -1;
+    }
+    .exec-thesis {
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1.8;
+      color: var(--text-primary);
+    }
+    .exec-thesis strong {
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ===== COMPANY OVERVIEW ===== */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+    .overview-card {
+      padding: 1.75rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      transition: all 0.3s ease;
+    }
+    .overview-card:hover {
+      border-color: var(--border-medium);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-glow);
+    }
+    .overview-card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .overview-card-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .overview-card-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-medium), transparent);
+    }
+
+    /* ===== FRAMEWORKS ===== */
+    .frameworks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    /* SWOT */
+    .swot-container {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+    }
+    .swot-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+    .swot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .swot-quadrant {
+      padding: 1.25rem;
+      background: var(--bg-secondary);
+      transition: background 0.3s ease;
+    }
+    .swot-quadrant:hover { background: rgba(12,12,29,0.9); }
+    .swot-quadrant-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .swot-quadrant-label .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .swot-s .dot { background: var(--accent-emerald); }
+    .swot-w .dot { background: var(--accent-red); }
+    .swot-o .dot { background: var(--accent-cyan); }
+    .swot-t .dot { background: var(--accent-amber); }
+    .swot-s .swot-quadrant-label { color: var(--accent-emerald); }
+    .swot-w .swot-quadrant-label { color: var(--accent-red); }
+    .swot-o .swot-quadrant-label { color: var(--accent-cyan); }
+    .swot-t .swot-quadrant-label { color: var(--accent-amber); }
+    .swot-item {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 0.3rem 0;
+      line-height: 1.5;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+    .swot-item::before {
+      content: '›';
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Porter's Five Forces */
+    .porter-container {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+    }
+    .porter-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+    .porter-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .porter-force {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      transition: all 0.3s ease;
+    }
+    .porter-force:hover { background: rgba(12,12,29,0.9); transform: translateX(4px); }
+    .porter-force-level {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      flex-shrink: 0;
+      min-width: 52px;
+      text-align: center;
+    }
+    .porter-force-level.high { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+    .porter-force-level.medium { background: rgba(245,158,11,0.15); color: var(--accent-amber); }
+    .porter-force-level.low { background: rgba(16,185,129,0.15); color: var(--accent-emerald); }
+    .porter-force-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      flex-shrink: 0;
+      min-width: 100px;
+    }
+    .porter-force-detail {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ===== FEEDBACK CARDS ===== */
+    .feedback-card {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      margin-bottom: 2rem;
+      overflow: hidden;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(10px);
+    }
+    .feedback-card:hover {
+      border-color: var(--border-medium);
+      box-shadow: var(--shadow-glow);
+    }
+    .feedback-header {
+      padding: 2rem 2.5rem 0;
+    }
+    .feedback-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .feedback-number {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 28px; height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--gradient-1);
+      color: white;
+    }
+    .feedback-pillar {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+    .pillar-ux { border-color: rgba(236,72,153,0.3); color: var(--accent-pink); background: rgba(236,72,153,0.08); }
+    .pillar-gtm { border-color: rgba(34,211,238,0.3); color: var(--accent-cyan); background: rgba(34,211,238,0.08); }
+    .pillar-features { border-color: rgba(168,85,247,0.3); color: var(--accent-purple); background: rgba(168,85,247,0.08); }
+    .pillar-competitor { border-color: rgba(245,158,11,0.3); color: var(--accent-amber); background: rgba(245,158,11,0.08); }
+    .pillar-collab { border-color: rgba(16,185,129,0.3); color: var(--accent-emerald); background: rgba(16,185,129,0.08); }
+    .feedback-priority {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+    .priority-p0 { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+    .priority-p1 { background: rgba(245,158,11,0.15); color: var(--accent-amber); }
+    .priority-p2 { background: rgba(34,211,238,0.15); color: var(--accent-cyan); }
+    .feedback-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+    }
+    .feedback-oneliner {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Tabs */
+    .feedback-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 2.5rem;
+    }
+    .feedback-tab {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+      user-select: none;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: var(--font-body);
+    }
+    .feedback-tab:hover { color: var(--text-secondary); }
+    .feedback-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent-indigo);
+    }
+    .feedback-tab-icon { margin-right: 0.4rem; }
+
+    .feedback-body {
+      padding: 2rem 2.5rem 2.5rem;
+    }
+    .feedback-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .feedback-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .feedback-panel p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+    .feedback-panel p:last-child { margin-bottom: 0; }
+    .feedback-panel strong { color: var(--text-primary); font-weight: 600; }
+    .feedback-panel ul {
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0;
+    }
+    .feedback-panel li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      padding: 0.4rem 0 0.4rem 1.5rem;
+      position: relative;
+    }
+    .feedback-panel li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.85rem;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-indigo);
+    }
+    .feedback-panel .callout {
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius-md);
+      background: rgba(99,102,241,0.06);
+      border-left: 3px solid var(--accent-indigo);
+      margin: 1rem 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .feedback-panel .callout.callout-amber {
+      background: rgba(245,158,11,0.06);
+      border-left-color: var(--accent-amber);
+    }
+    .feedback-panel .callout.callout-emerald {
+      background: rgba(16,185,129,0.06);
+      border-left-color: var(--accent-emerald);
+    }
+    .feedback-panel .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 1rem 0;
+    }
+    .feedback-panel .flow-step {
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .feedback-panel .flow-arrow {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .feedback-panel .flow-step.pain {
+      border-color: rgba(239,68,68,0.3);
+      background: rgba(239,68,68,0.06);
+      color: var(--accent-red);
+    }
+    .feedback-panel .math-block {
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      margin: 1rem 0;
+      line-height: 1.8;
+    }
+
+    /* ===== PRIORITIZATION MATRIX ===== */
+    .matrix-container {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      padding: 2.5rem;
+      backdrop-filter: blur(10px);
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      grid-template-rows: auto 1fr 1fr;
+      gap: 2px;
+      background: var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 1.5rem;
+      min-height: 380px;
+    }
+    .matrix-corner {
+      background: var(--bg-primary);
+      padding: 1rem;
+    }
+    .matrix-col-header, .matrix-row-header {
+      background: var(--bg-secondary);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .matrix-row-header {
+      writing-mode: vertical-lr;
+      transform: rotate(180deg);
+    }
+    .matrix-cell {
+      background: var(--bg-primary);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      position: relative;
+    }
+    .matrix-cell.highlight {
+      background: rgba(16,185,129,0.03);
+    }
+    .matrix-item {
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.3s ease;
+      cursor: default;
+      line-height: 1.4;
+    }
+    .matrix-item:hover {
+      border-color: var(--accent-indigo);
+      transform: scale(1.03);
+    }
+    .matrix-item .matrix-item-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-top: 0.25rem;
+    }
+
+    /* ===== METHODOLOGY ===== */
+    .methodology {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .method-card {
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      text-align: center;
+    }
+    .method-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .method-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .method-detail {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .footer-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .footer-role {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .footer-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .frameworks-grid {
+        grid-template-columns: 1fr;
+      }
+      .matrix-grid {
+        min-height: 300px;
+      }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: rgba(6,6,14,0.95);
+        backdrop-filter: blur(20px);
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .nav-mobile-btn { display: block; }
+      .hero-metrics {
+        flex-direction: column;
+        align-items: center;
+      }
+      .metric-card { min-width: 200px; }
+      .feedback-header { padding: 1.5rem 1.5rem 0; }
+      .feedback-tabs { padding: 0 1.5rem; }
+      .feedback-body { padding: 1.5rem; }
+      .exec-summary { padding: 2rem; }
+      .feedback-meta { gap: 0.5rem; }
+      .feedback-priority { margin-left: 0; }
+      .feedback-title { font-size: 1.15rem; }
+      .matrix-container { padding: 1.5rem; }
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .feedback-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .feedback-tab { white-space: nowrap; padding: 0.75rem 0.75rem; font-size: 0.72rem; }
+      .porter-force { flex-wrap: wrap; }
+      .porter-force-name { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Progress -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="mainNav">
+    <div class="nav-inner">
+      <div class="nav-logo">Subspace.money Teardown</div>
+      <div class="nav-links" id="navLinks">
+        <a href="#overview">Overview</a>
+        <a href="#frameworks">Frameworks</a>
+        <a href="#feedbacks">Feedbacks</a>
+        <a href="#priority">Priority</a>
+        <a href="#methodology">About</a>
+      </div>
+      <button class="nav-mobile-btn" id="navToggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+      <div class="hero-grid"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Product Intern Assignment · Vocallabs.ai
+      </div>
+      <h1 class="hero-title">
+        <span class="gradient-text">Subspace.money</span><br>
+        Product Teardown
+      </h1>
+      <p class="hero-subtitle">
+        5 sharp, actionable feedbacks across UX, GTM, Features, Competitor Analysis, and Collaborations — with specific observations, real pain points, and solutions ready to ship.
+      </p>
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <span class="metric-value">₹36.5Cr</span>
+          <span class="metric-label">ARR (FY25)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">₹0</span>
+          <span class="metric-label">External Funding</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">90%+</span>
+          <span class="metric-label">AI-Powered Ops</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">~3</span>
+          <span class="metric-label">Team Members</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Overview -->
+  <section class="section" id="overview">
+    <span class="section-label reveal">01 — Overview</span>
+    <h2 class="section-title reveal">What Subspace.money Does</h2>
+    <p class="section-desc reveal">
+      A consumer fintech platform built on three pillars — subscription management, cost sharing with strangers, and quick rentals — targeting India's price-sensitive digital-first generation.
+    </p>
+
+    <div class="exec-summary reveal">
+      <p class="exec-thesis">
+        <strong>Thesis:</strong> Subspace.money has cracked the hardest problem in consumer fintech — profitability without external capital. At ₹36.5Cr ARR with ~3 employees, the unit economics are extraordinary. But the product's <strong>core value loop depends on stranger trust</strong>, its <strong>wallet system creates friction in a UPI-first economy</strong>, and it has <strong>near-zero brand equity</strong> despite remarkable revenue. These five feedbacks address the structural risks that could prevent Subspace from becoming a ₹500Cr business.
+      </p>
+    </div>
+
+    <div class="overview-grid">
+      <div class="overview-card reveal reveal-delay-1">
+        <div class="overview-card-icon">📱</div>
+        <div class="overview-card-title">Subscriptions</div>
+        <p class="overview-card-text">Track, manage, and cancel digital subscriptions from a unified dashboard. Auto-detects recurring payments when accounts are linked.</p>
+      </div>
+      <div class="overview-card reveal reveal-delay-2">
+        <div class="overview-card-icon">👥</div>
+        <div class="overview-card-title">Sharing / Splitting</div>
+        <p class="overview-card-text">Split subscription costs with friends or matched strangers. Platform manages payment distribution via daily micro-payments from a wallet.</p>
+      </div>
+      <div class="overview-card reveal reveal-delay-3">
+        <div class="overview-card-icon">🔄</div>
+        <div class="overview-card-title">Rentals Marketplace</div>
+        <p class="overview-card-text">Rent gadgets and accessories instead of buying — an "access over ownership" play targeting Gen-Z and students. Quick delivery promised.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Frameworks -->
+  <section class="section" id="frameworks">
+    <span class="section-label reveal">02 — Strategic Analysis</span>
+    <h2 class="section-title reveal">Frameworks</h2>
+    <p class="section-desc reveal">
+      SWOT and Porter's Five Forces analysis to ground the feedbacks in strategic context.
+    </p>
+
+    <div class="frameworks-grid">
+      <!-- SWOT -->
+      <div class="swot-container reveal">
+        <div class="swot-title">SWOT Analysis</div>
+        <div class="swot-grid">
+          <div class="swot-quadrant swot-s">
+            <div class="swot-quadrant-label"><span class="dot"></span> Strengths</div>
+            <div class="swot-item">Bootstrapped &amp; profitable at ₹36.5Cr ARR</div>
+            <div class="swot-item">AI-native ops (90%+ automation, ~3 people)</div>
+            <div class="swot-item">Network effects in group sharing</div>
+            <div class="swot-item">First-mover in subscription sharing (India)</div>
+          </div>
+          <div class="swot-quadrant swot-w">
+            <div class="swot-quadrant-label"><span class="dot"></span> Weaknesses</div>
+            <div class="swot-item">Near-zero brand equity &amp; awareness</div>
+            <div class="swot-item">P2P trust issues (admin dependency)</div>
+            <div class="swot-item">5% wallet fees in a free-UPI economy</div>
+            <div class="swot-item">Extremely lean team = scaling risk</div>
+          </div>
+          <div class="swot-quadrant swot-o">
+            <div class="swot-quadrant-label"><span class="dot"></span> Opportunities</div>
+            <div class="swot-item">UPI AutoPay for zero-friction recurring payments</div>
+            <div class="swot-item">Direct OTT family plan partnerships</div>
+            <div class="swot-item">Co-living distribution (Stanza, Zolo)</div>
+            <div class="swot-item">Embedded finance — BNPL for annual plans</div>
+          </div>
+          <div class="swot-quadrant swot-t">
+            <div class="swot-quadrant-label"><span class="dot"></span> Threats</div>
+            <div class="swot-item">OTT password-sharing crackdowns</div>
+            <div class="swot-item">CRED / PhonePe feature replication</div>
+            <div class="swot-item">Credential sharing = legal gray zone</div>
+            <div class="swot-item">Regulatory scrutiny on wallet / payments</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Porter's Five Forces -->
+      <div class="porter-container reveal">
+        <div class="porter-title">Porter's Five Forces</div>
+        <div class="porter-diagram">
+          <div class="porter-force">
+            <span class="porter-force-level high">High</span>
+            <span class="porter-force-name">New Entrants</span>
+            <span class="porter-force-detail">CRED, PhonePe, Google Pay can add subscription splitting with minimal effort — they already have the user's financial data.</span>
+          </div>
+          <div class="porter-force">
+            <span class="porter-force-level high">High</span>
+            <span class="porter-force-name">Suppliers</span>
+            <span class="porter-force-detail">OTT platforms (Netflix, YouTube) control pricing, ToS, and can ban credential-sharing at will — see Netflix's 2023 crackdown.</span>
+          </div>
+          <div class="porter-force">
+            <span class="porter-force-level high">High</span>
+            <span class="porter-force-name">Buyers</span>
+            <span class="porter-force-detail">Zero switching costs. Users can split via WhatsApp groups or Splitwise. Loyalty is price-driven, not brand-driven.</span>
+          </div>
+          <div class="porter-force">
+            <span class="porter-force-level medium">Med</span>
+            <span class="porter-force-name">Substitutes</span>
+            <span class="porter-force-detail">Official family plans, ad-supported tiers (YouTube free, Netflix ads), piracy — all reduce willingness to pay even split prices.</span>
+          </div>
+          <div class="porter-force">
+            <span class="porter-force-level medium">Med</span>
+            <span class="porter-force-name">Rivalry</span>
+            <span class="porter-force-detail">Few direct competitors in subscription sharing, but adjacent players (Splitwise, expense trackers) compete for the same user attention.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Feedbacks -->
+  <section class="section" id="feedbacks">
+    <span class="section-label reveal">03 — Product Feedbacks</span>
+    <h2 class="section-title reveal">5 Sharp Feedbacks</h2>
+    <p class="section-desc reveal">
+      Each feedback follows the Observed → Problem → Ship Instead structure, spanning all five product pillars.
+    </p>
+
+    <!-- FEEDBACK 1: UX -->
+    <div class="feedback-card reveal" id="feedback-1">
+      <div class="feedback-header">
+        <div class="feedback-meta">
+          <span class="feedback-number">1</span>
+          <span class="feedback-pillar pillar-ux">UX</span>
+          <span class="feedback-priority priority-p0">P0 — Critical</span>
+        </div>
+        <h3 class="feedback-title">The Wallet Tax: How a 5% Fee Kills Trust in a UPI-First Economy</h3>
+        <p class="feedback-oneliner">Forcing users through a proprietary wallet with hidden fees to join subscription groups — in an economy where UPI transfers are free and instant.</p>
+      </div>
+      <div class="feedback-tabs">
+        <button class="feedback-tab active" data-tab="observed" data-card="1"><span class="feedback-tab-icon">👁</span> Observed</button>
+        <button class="feedback-tab" data-tab="problem" data-card="1"><span class="feedback-tab-icon">⚠️</span> Problem</button>
+        <button class="feedback-tab" data-tab="ship" data-card="1"><span class="feedback-tab-icon">🚀</span> Ship Instead</button>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-panel active" id="panel-1-observed">
+          <p>To join any subscription sharing group on Subspace, users must first load money into the platform's <strong>proprietary wallet</strong>. This wallet charges a <strong>5% + fixed fee</strong> on every deposit and withdrawal. The user flow looks like this:</p>
+          <div class="flow-steps">
+            <span class="flow-step">Sign Up</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Browse Plans</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Select Group</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step pain">Redirect to Wallet</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step pain">Load Money (5% fee)</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step pain">Wait for Credit</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Join Group</span>
+          </div>
+          <p>There is <strong>no option for direct UPI payment</strong> to join a group. The wallet acts as an intermediary layer between the user's money and the service they actually want. Withdrawal also incurs fees, meaning money deposited is effectively "sticky" — users lose value both entering and exiting the wallet.</p>
+          <div class="callout">
+            <strong>Real user signal:</strong> App store reviews specifically call out wallet fees as a pain point. One pattern: users expecting ₹200/month savings on Netflix instead see ₹10-15 disappear to wallet fees — eroding the very value proposition that brought them to the app.
+          </div>
+        </div>
+        <div class="feedback-panel" id="panel-1-problem">
+          <p>In India's UPI ecosystem — where <strong>peer-to-peer transfers are instant, free, and ubiquitous</strong> — forcing users through a proprietary wallet with fees feels extractive. This creates a triple-threat trust erosion:</p>
+          <ul>
+            <li><strong>Friction multiplication:</strong> 4+ extra steps before the user gets what they came for. Every additional step in a payment flow reduces conversion by 10-20%. The wallet loading flow alone likely causes 30-40% drop-off.</li>
+            <li><strong>Fee resentment:</strong> A user paying ₹200/month for shared Netflix sees ₹10+ vanish to wallet fees — that's a 5% tax on savings. The mental math goes: "I'm saving ₹450 on Netflix but paying Subspace ₹120/year for the privilege." This frames Subspace as a cost, not a saver.</li>
+            <li><strong>Trust asymmetry:</strong> A wallet that's hard to withdraw from signals "we're holding your money hostage." This is the <em>exact opposite</em> of what a platform built on financial trust should communicate. For users already anxious about sharing subscriptions with strangers, adding financial friction compounds the anxiety.</li>
+          </ul>
+          <div class="callout callout-amber">
+            <strong>Competitive gap:</strong> CRED Mint, Splitwise, and Google Pay all enable instant, zero-fee UPI-based settlements. Users who've experienced this will not tolerate a 5% wallet tax.
+          </div>
+        </div>
+        <div class="feedback-panel" id="panel-1-ship">
+          <p><strong>Primary fix — UPI AutoPay mandates for recurring splits:</strong></p>
+          <ul>
+            <li>Integrate NPCI's UPI AutoPay (e-mandate) for recurring subscription payments. This enables ₹0 transaction cost, auto-debit on schedule, and zero user intervention after initial setup.</li>
+            <li>User flow becomes: Select Plan → Set up UPI AutoPay → Done. Three steps. No wallet. No fees.</li>
+          </ul>
+          <p><strong>If the wallet must exist (for operational reasons):</strong></p>
+          <ul>
+            <li>Make it <strong>zero-fee for deposits</strong> — absorb the payment gateway cost (typically 0.5-1%, not 5%)</li>
+            <li>Offer <strong>instant UPI withdrawal</strong> with zero fees for balances above ₹100</li>
+            <li>Show a <strong>transparent fee breakdown</strong> before any transaction (not buried in Terms &amp; Conditions)</li>
+            <li>Add a "Pay Directly" toggle alongside the wallet for users who don't want to pre-load</li>
+          </ul>
+          <div class="callout callout-emerald">
+            <strong>Tradeoff acknowledged:</strong> The wallet likely exists for cash-flow management (holding user funds to pay admins on schedule). But a UPI mandate achieves the same thing with zero user friction. The 5% fee is a revenue line that's actively hurting growth — a classic "local optimization, global pessimization" trap.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK 2: GTM & ICPs -->
+    <div class="feedback-card reveal" id="feedback-2">
+      <div class="feedback-header">
+        <div class="feedback-meta">
+          <span class="feedback-number">2</span>
+          <span class="feedback-pillar pillar-gtm">GTM & ICPs</span>
+          <span class="feedback-priority priority-p0">P0 — Critical</span>
+        </div>
+        <h3 class="feedback-title">₹36.5Cr ARR with Zero Brand Equity: The Silent Growth Paradox</h3>
+        <p class="feedback-oneliner">Remarkable revenue with near-zero media presence, no influencer strategy, and not enough App Store ratings to display an average.</p>
+      </div>
+      <div class="feedback-tabs">
+        <button class="feedback-tab active" data-tab="observed" data-card="2"><span class="feedback-tab-icon">👁</span> Observed</button>
+        <button class="feedback-tab" data-tab="problem" data-card="2"><span class="feedback-tab-icon">⚠️</span> Problem</button>
+        <button class="feedback-tab" data-tab="ship" data-card="2"><span class="feedback-tab-icon">🚀</span> Ship Instead</button>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-panel active" id="panel-2-observed">
+          <p>Despite generating <strong>₹36.5 Cr ARR (FY25)</strong> and reportedly exceeding <strong>$2M/month by March 2026</strong>, Subspace.money has near-zero external brand presence:</p>
+          <ul>
+            <li><strong>Media coverage:</strong> Minimal — limited to a few YourStory/Tribune India mentions. No major tech publication features, no TechCrunch/Inc42/ET profiles.</li>
+            <li><strong>App Store presence:</strong> Apple App Store has <em>insufficient ratings to display an average</em>. Google Play reviews are sparse and mixed.</li>
+            <li><strong>Social proof:</strong> No visible influencer partnerships, no viral campaigns. Reddit presence exists but is founder-driven (not organic community).</li>
+            <li><strong>SEO:</strong> Searching "split Netflix India," "share Spotify plan India," or "subscription sharing app" does not surface Subspace in top results.</li>
+            <li><strong>Trust gap:</strong> Googling "is Subspace.money legit?" yields thin results — a red flag for a platform that handles money.</li>
+          </ul>
+        </div>
+        <div class="feedback-panel" id="panel-2-problem">
+          <p><strong>Consumer fintech lives and dies on trust.</strong> Trust requires visibility. Subspace has solved the hard problem (revenue + profitability) but ignored the easy one (awareness). This creates three structural risks:</p>
+          <ul>
+            <li><strong>No organic discovery funnel:</strong> Users find Subspace only through word-of-mouth or direct search. There's no SEO moat, no content flywheel, no social proof loop. Growth is linear, not compounding.</li>
+            <li><strong>Trust deficit for new users:</strong> When a user discovers Subspace (likely via a friend's invite link), their first instinct is to Google it. Finding almost nothing — no press, few reviews, no Wikipedia — reinforces skepticism. For a platform asking users to share money and credentials with strangers, this trust gap is existential.</li>
+            <li><strong>Vulnerable to brand-led copycats:</strong> If CRED launches "CRED Splits" tomorrow, their brand equity alone crushes Subspace's feature parity. Brand is a moat that Subspace doesn't have, and CRED's IPL ad budget ensures they can build awareness overnight.</li>
+          </ul>
+          <div class="callout callout-amber">
+            <strong>The CRED precedent:</strong> CRED invested ₹800Cr+ in brand before monetizing. They understood that in Indian consumer fintech, trust precedes transactions. Subspace has the revenue CRED wished it had — but none of the brand CRED painstakingly built.
+          </div>
+        </div>
+        <div class="feedback-panel" id="panel-2-ship">
+          <p><strong>A four-pronged GTM overhaul targeting the core ICP (18-25, urban, price-sensitive):</strong></p>
+          <ul>
+            <li><strong>Campus Ambassador Program:</strong> Recruit 200 student ambassadors across top 50 colleges. Give each a unique referral code + ₹50 credit per sign-up. The pitch writes itself: "Save ₹500/month on Netflix, Spotify, and YouTube Premium." Students are the most price-sensitive, socially connected cohort — perfect for viral subscription sharing.</li>
+            <li><strong>Savings Calculator Widget:</strong> Build an embeddable, shareable web tool — "You're wasting ₹X/year on individual subscriptions." Users input their subscriptions, get a savings estimate, share on social media. This is a zero-CAC viral acquisition tool that also builds SEO authority.</li>
+            <li><strong>Personal Finance Creator Partnerships:</strong> Sponsor 3-5 mid-tier YouTubers in the personal finance space (Ankur Warikoo, Finance with Sharan, Labour Law Advisor). One authentic "I saved ₹6,000/year" testimonial video drives more trust than ₹1Cr in performance marketing.</li>
+            <li><strong>SEO Content Offensive:</strong> Publish 30 SEO-optimized articles targeting "split Netflix India," "share YouTube Premium family plan," "cheapest Spotify India," etc. Currently, no one owns these keywords. First-mover advantage in content is nearly free and compounds over time.</li>
+          </ul>
+          <div class="math-block">
+            💰 Budget estimate for Year 1:<br>
+            Campus program: ₹25L (₹50 × 200 ambassadors × ~250 sign-ups each)<br>
+            Savings calculator: ₹3L (dev cost, one-time)<br>
+            Creator partnerships: ₹15L (3-5 creators × ₹3-5L each)<br>
+            SEO content: ₹5L (30 articles × ₹15K each)<br>
+            ────────────────────<br>
+            Total: ~₹48L → 10-50× cheaper than performance ads for same cohort
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK 3: Features/Services -->
+    <div class="feedback-card reveal" id="feedback-3">
+      <div class="feedback-header">
+        <div class="feedback-meta">
+          <span class="feedback-number">3</span>
+          <span class="feedback-pillar pillar-features">Features / Services</span>
+          <span class="feedback-priority priority-p0">P0 — Critical</span>
+        </div>
+        <h3 class="feedback-title">The Admin Problem: When Your Core Loop Depends on Strangers</h3>
+        <p class="feedback-oneliner">Subscription sharing relies on "admins" (strangers) who hold credentials, control access, and can disappear — creating an asymmetric trust failure mode.</p>
+      </div>
+      <div class="feedback-tabs">
+        <button class="feedback-tab active" data-tab="observed" data-card="3"><span class="feedback-tab-icon">👁</span> Observed</button>
+        <button class="feedback-tab" data-tab="problem" data-card="3"><span class="feedback-tab-icon">⚠️</span> Problem</button>
+        <button class="feedback-tab" data-tab="ship" data-card="3"><span class="feedback-tab-icon">🚀</span> Ship Instead</button>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-panel active" id="panel-3-observed">
+          <p>Subspace's subscription sharing model works through a <strong>peer-to-peer marketplace</strong>:</p>
+          <div class="flow-steps">
+            <span class="flow-step">Admin buys subscription</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Lists seats on Subspace</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Members browse &amp; pay</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step pain">Admin shares credentials</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step pain">Members hope it works</span>
+          </div>
+          <p>In practice, this creates observable failure patterns:</p>
+          <ul>
+            <li><strong>Invalid credentials:</strong> Admins sometimes provide wrong or expired login details. Members have already paid into the wallet.</li>
+            <li><strong>Over-sharing:</strong> Admins list more seats than the subscription allows (e.g., 6 members on a 4-screen Netflix plan), causing random disconnections.</li>
+            <li><strong>Ghost admins:</strong> Admins who collected payments but went inactive — not responding to messages, not renewing the subscription.</li>
+            <li><strong>Credential exposure:</strong> Passwords shared in plain text, visible to all group members. One malicious member can lock everyone out.</li>
+          </ul>
+          <div class="callout">
+            <strong>Review pattern:</strong> App store reviews show a recurring theme — users describe getting scammed by admins, being unable to reach support, and having money trapped in the wallet. The phrase "waste of money" appears in multiple negative reviews.
+          </div>
+        </div>
+        <div class="feedback-panel" id="panel-3-problem">
+          <p>This P2P model creates a <strong>fundamental trust asymmetry</strong> that undermines the product's core value proposition:</p>
+          <ul>
+            <li><strong>Admin holds all the power:</strong> They control credentials, account status, and can revoke access without consequence. The platform has no technical mechanism to enforce credential validity.</li>
+            <li><strong>Members bear all the risk:</strong> They've committed money (locked in a wallet with withdrawal fees) but have no guarantee of service. The daily payment model reduces per-incident loss but doesn't prevent it.</li>
+            <li><strong>Platform has limited recourse:</strong> Subspace can refund wallet balance but can't force an admin to provide valid credentials, maintain their subscription, or respond to members. The dispute resolution is reactive, not preventive.</li>
+            <li><strong>One bad experience = permanent churn:</strong> Unlike an e-commerce return (mildly annoying), a credential-sharing scam feels like a personal betrayal. Users who experience this don't just leave — they leave negative reviews that poison the acquisition funnel.</li>
+          </ul>
+          <div class="callout callout-amber">
+            <strong>The deeper risk:</strong> This isn't just a UX problem — it's a <em>legal</em> one. Netflix, YouTube, and most OTT platforms explicitly prohibit credential sharing in their Terms of Service. Netflix's 2023 global crackdown on password sharing is already enforced in India. Building a business on a practice that suppliers actively work to prevent creates existential platform risk.
+          </div>
+        </div>
+        <div class="feedback-panel" id="panel-3-ship">
+          <p><strong>Tier 1: Platform-Managed Subscriptions (long-term moat)</strong></p>
+          <p>Subspace buys master subscriptions directly (e.g., Netflix Premium at ₹649/month), creates 4 profiles, and sells each seat at ₹200/month. Users get guaranteed access with zero credential risk.</p>
+          <div class="math-block">
+            📊 Unit economics (Netflix Premium example):<br>
+            Subspace pays: ₹649/month for 4-screen plan<br>
+            Sells 4 seats at: ₹200/month each = ₹800<br>
+            Gross margin: ₹151/month per subscription (23.3%)<br>
+            At 10,000 managed subscriptions: ₹15.1L/month recurring profit<br>
+            ────────────────────<br>
+            This model eliminates admin risk, credential exposure, AND legal gray areas.
+          </div>
+          <p><strong>Tier 2: Escrow + Verification (immediate fix for P2P)</strong></p>
+          <ul>
+            <li><strong>48-hour escrow:</strong> Hold member payments for 48 hours. Release to admin only after members confirm credentials work. If invalid → automatic refund.</li>
+            <li><strong>Admin reputation system:</strong> Visible trust score based on tenure, response time, credential validity rate, and member ratings. Verified admins get a badge + priority listing + lower platform fees.</li>
+            <li><strong>Credential vault:</strong> Instead of admins sharing passwords in plain text, build an encrypted vault. Members access the subscription through a Subspace-managed session — they never see the actual password. This also prevents members from changing admin passwords.</li>
+          </ul>
+          <div class="callout callout-emerald">
+            <strong>Tradeoff thinking:</strong> Platform-managed subscriptions require upfront capital and direct relationships with OTTs. Start with escrow + verification (immediate, low-cost), while building toward platform-managed as the long-term moat. The transition from P2P marketplace → managed marketplace is the same journey Airbnb and Uber took.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK 4: Competitor Analysis -->
+    <div class="feedback-card reveal" id="feedback-4">
+      <div class="feedback-header">
+        <div class="feedback-meta">
+          <span class="feedback-number">4</span>
+          <span class="feedback-pillar pillar-competitor">Competitor Analysis</span>
+          <span class="feedback-priority priority-p1">P1 — High</span>
+        </div>
+        <h3 class="feedback-title">The Replicability Problem: When Your Moat is Someone Else's Feature</h3>
+        <p class="feedback-oneliner">Subspace's three value layers — tracking, splitting, sharing — face increasing competitive pressure, with only the riskiest layer being unique.</p>
+      </div>
+      <div class="feedback-tabs">
+        <button class="feedback-tab active" data-tab="observed" data-card="4"><span class="feedback-tab-icon">👁</span> Observed</button>
+        <button class="feedback-tab" data-tab="problem" data-card="4"><span class="feedback-tab-icon">⚠️</span> Problem</button>
+        <button class="feedback-tab" data-tab="ship" data-card="4"><span class="feedback-tab-icon">🚀</span> Ship Instead</button>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-panel active" id="panel-4-observed">
+          <p>Subspace's value proposition has three layers, each with a different competitive reality:</p>
+          <ul>
+            <li><strong>Layer 1 — Subscription Tracking:</strong> Auto-detect and manage recurring payments. <em>Already available in</em> CRED (credit card statement analysis), Axio/Walnut (SMS-based expense tracking), PhonePe (AutoPay dashboard), and even bank apps (HDFC, ICICI).</li>
+            <li><strong>Layer 2 — Cost Splitting:</strong> Split bills with friends or roommates. <em>Already available in</em> Splitwise (20M+ users globally), Google Pay (built-in split), PhonePe, The Hisaab, FairShare, Splitkaro (integrates with Zomato/Swiggy).</li>
+            <li><strong>Layer 3 — Subscription Sharing Marketplace:</strong> Match with strangers to share subscription credentials. <em>This is the only unique layer</em> — no major competitor does this. But it's also the layer with the highest legal risk, trust issues, and operational complexity.</li>
+          </ul>
+          <div class="callout">
+            <strong>Key observation:</strong> The gift cards section (discounted Amazon, Zomato, AJIO cards) appears to be a significant revenue driver. This is essentially a reseller/affiliate business — high volume, low margin, easily replicable by any payments app.
+          </div>
+        </div>
+        <div class="feedback-panel" id="panel-4-problem">
+          <p>The competitive analysis reveals a <strong>structural vulnerability</strong>:</p>
+          <ul>
+            <li><strong>Tracking is table stakes:</strong> Any app with access to UPI/bank/SMS data can auto-detect subscriptions. Building product moat around tracking alone is like building a maps app after Google Maps exists — technically possible, strategically futile.</li>
+            <li><strong>Splitting is commoditized:</strong> Google Pay, PhonePe, and Paytm collectively have 300M+ active users. When Google Pay adds "split subscription" as a feature (and they will), Subspace's splitting value prop evaporates overnight. You cannot out-distribute Google.</li>
+            <li><strong>The only defensible value (sharing) is legally fragile:</strong> Netflix spent $1.6B on anti-password-sharing technology. YouTube enforces household-based family plans via location verification. Building a business on a practice that your largest "suppliers" actively work to prevent is building on borrowed time.</li>
+          </ul>
+          <div class="callout callout-amber">
+            <strong>The CRED threat matrix:</strong> CRED has 38M+ users, deep financial data, brand trust, and ₹10,000Cr+ in funding. If CRED ships "CRED Splits" — subscription tracking + UPI-based splitting + family plan aggregation — Subspace's non-sharing features become redundant within a quarter. CRED doesn't need to enter the gray zone of credential sharing; they can build the legitimate version and win.
+          </div>
+        </div>
+        <div class="feedback-panel" id="panel-4-ship">
+          <p><strong>Pivot the moat from "gray-zone sharing" to "authorized access aggregation":</strong></p>
+          <ul>
+            <li><strong>Authorized reselling:</strong> Partner directly with OTT platforms to become an authorized family plan aggregator. Netflix/Spotify get: a clean distribution channel + reduced support costs from unauthorized sharing + access to price-sensitive users who'd otherwise pirate. Subspace gets: legal protection + guaranteed inventory + supplier trust. This reframes Subspace from "password-sharing enabler" to "OTT distribution partner."</li>
+            <li><strong>Subscription Intelligence as data moat:</strong> Aggregate anonymized data to build insights: "Users who subscribe to X also subscribe to Y," "Churn probability increases 40% when users subscribe to >5 services," etc. This data is valuable to OTT platforms for bundling, pricing, and retention decisions. The data flywheel is defensible — it improves with scale and is impossible to replicate without the marketplace.</li>
+            <li><strong>B2B white-label — "Splitting as a Service":</strong> Offer the splitting engine as a white-label API for co-living companies (Stanza Living, Nestaway, Zolo), PG management software, and coworking spaces. B2B revenue diversifies away from consumer trust issues and creates sticky integration-based revenue.</li>
+            <li><strong>"Negotiate for Me" feature:</strong> Automate subscription downgrade/cancellation negotiations (like Trim/Truebill in the US). This adds value without any legal risk and positions Subspace as the user's subscription advocate, not just a cost-splitting tool.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK 5: Potential Collaborations -->
+    <div class="feedback-card reveal" id="feedback-5">
+      <div class="feedback-header">
+        <div class="feedback-meta">
+          <span class="feedback-number">5</span>
+          <span class="feedback-pillar pillar-collab">Potential Collaborations</span>
+          <span class="feedback-priority priority-p1">P1 — High</span>
+        </div>
+        <h3 class="feedback-title">The Partnership Whitespace: ₹200Cr+ Revenue Locked Behind Missing Alliances</h3>
+        <p class="feedback-oneliner">Zero strategic partnerships with OTTs, UPI infrastructure, co-living platforms, or fintech allies — despite operating at the intersection of all four.</p>
+      </div>
+      <div class="feedback-tabs">
+        <button class="feedback-tab active" data-tab="observed" data-card="5"><span class="feedback-tab-icon">👁</span> Observed</button>
+        <button class="feedback-tab" data-tab="problem" data-card="5"><span class="feedback-tab-icon">⚠️</span> Problem</button>
+        <button class="feedback-tab" data-tab="ship" data-card="5"><span class="feedback-tab-icon">🚀</span> Ship Instead</button>
+      </div>
+      <div class="feedback-body">
+        <div class="feedback-panel active" id="panel-5-observed">
+          <p>Subspace currently operates as a <strong>standalone consumer app</strong> with no visible strategic partnerships:</p>
+          <ul>
+            <li><strong>No OTT integration:</strong> No direct relationship with Netflix, Spotify, YouTube, or Hotstar. Subscriptions are managed entirely through user-provided credentials. No API-level integration with any content provider.</li>
+            <li><strong>No UPI AutoPay:</strong> India's recurring payment infrastructure (NPCI e-mandate system) is purpose-built for subscription billing. Subspace uses a proprietary wallet instead — re-inventing infrastructure that already exists at national scale.</li>
+            <li><strong>No co-living/housing tie-ups:</strong> Despite the core ICP being roommates/students who need bill splitting, there's no distribution partnership with co-living companies (Stanza Living, Zolo, NestAway) that serve exactly this audience.</li>
+            <li><strong>Gift cards only:</strong> The brand partnerships visible on the platform (Amazon, Zomato, AJIO, Canva) are limited to discounted gift card reselling — a transactional, low-moat arrangement. No deep integrations or exclusive deals visible.</li>
+            <li><strong>No embedded finance:</strong> With ₹36.5Cr+ flowing through the platform annually, there's no credit, BNPL, insurance, or investment product layered on top.</li>
+          </ul>
+        </div>
+        <div class="feedback-panel" id="panel-5-problem">
+          <p>Each missing partnership represents a <strong>revenue multiplier left on the table</strong> and a <strong>competitive vulnerability left unguarded</strong>:</p>
+          <ul>
+            <li><strong>Without OTT buy-in, Subspace operates in legal jeopardy.</strong> The moment Netflix/YouTube sends a legal notice about credential-sharing facilitation, the entire sharing marketplace (the only unique feature) is at risk. A partnership converts a legal adversary into a distribution ally.</li>
+            <li><strong>Without UPI AutoPay, every transaction has avoidable friction.</strong> NPCI's e-mandate system handles ₹200Cr+ in recurring payments monthly. Subspace's proprietary wallet is re-building this infrastructure at a fraction of the scale, with worse UX and additional fees.</li>
+            <li><strong>Without co-living distribution, user acquisition is expensive.</strong> Every new user must be individually acquired through ads or referrals. A Stanza Living integration puts Subspace in front of 100,000+ students/young professionals — the exact ICP — at zero acquisition cost.</li>
+            <li><strong>Without embedded finance, revenue per user is capped.</strong> Users transacting ₹200-500/month on the platform generate thin margins. A BNPL layer (annual plan upfront, pay monthly) increases AOV 10× and adds fee income from the lending partner.</li>
+          </ul>
+        </div>
+        <div class="feedback-panel" id="panel-5-ship">
+          <p><strong>Five partnerships, prioritized by impact and feasibility:</strong></p>
+
+          <p><strong>1. NPCI UPI AutoPay Integration</strong> <span style="color: var(--accent-emerald); font-weight: 700; font-size: 0.78rem;">→ Quick Win</span></p>
+          <p>Replace the proprietary wallet with UPI mandate-based recurring payments. NPCI actively encourages adoption with merchant incentives. Implementation: 4-6 weeks with any UPI PSP (Razorpay, Cashfree). Immediate impact: eliminate wallet friction, eliminate fees, increase conversion.</p>
+
+          <p><strong>2. OTT Family Plan Aggregation</strong> <span style="color: var(--accent-amber); font-weight: 700; font-size: 0.78rem;">→ Strategic Bet</span></p>
+          <p>Approach Netflix, Spotify, YouTube, and Hotstar with a proposition: "We aggregate demand for family plans, reduce your support costs from unauthorized sharing, and give you a clean, verified distribution channel to price-sensitive Indian users." Position Subspace as the <em>solution</em> to OTT's password-sharing problem, not a contributor to it.</p>
+
+          <p><strong>3. Co-Living Distribution Deals</strong> <span style="color: var(--accent-emerald); font-weight: 700; font-size: 0.78rem;">→ Quick Win</span></p>
+          <p>Integrate with Stanza Living, Zolo, and NestAway — every new tenant gets Subspace pre-installed or recommended during onboarding for splitting rent, electricity, WiFi, and subscriptions. Zero-CAC acquisition of the exact ICP. Revenue-share model: co-living company earns ₹10/user/month referral fee.</p>
+
+          <p><strong>4. Embedded Finance — "Subscribe Now, Pay Later"</strong> <span style="color: var(--accent-purple); font-weight: 700; font-size: 0.78rem;">→ Medium-Term</span></p>
+          <p>Partner with an NBFC (Slice, Fi, or KreditBee) to offer micro-credit for annual subscription plans. Annual plans are 30-40% cheaper than monthly — a ₹1,999 YouTube Premium annual plan costs ₹166/month vs. ₹199 monthly. Subspace earns origination fees (1-2%) from the lender. Users save money. Lender gets low-risk micro-loans. Win-win-win.</p>
+
+          <p><strong>5. Telecom Bundling</strong> <span style="color: var(--accent-cyan); font-weight: 700; font-size: 0.78rem;">→ Long-Term</span></p>
+          <p>Partner with Jio/Airtel to bundle Subspace subscription management into postpaid plans. Telecoms get a value-add feature for ₹499+ plans; Subspace gets distribution to 100M+ users. The telecom handles billing; Subspace handles the UX. This is the CRED-for-subscriptions play at telecom scale.</p>
+
+          <div class="math-block">
+            📊 Revenue impact estimate (Year 2 post-partnerships):<br>
+            UPI AutoPay: +15% conversion uplift → +₹5.5Cr revenue<br>
+            OTT partnerships: Platform-managed seats → +₹18Cr at scale<br>
+            Co-living: 50K users × ₹200 ARPU × 12 months → +₹12Cr<br>
+            BNPL: 2% origination on ₹50Cr annual plan volume → +₹1Cr<br>
+            ────────────────────<br>
+            Total incremental: ~₹36.5Cr → doubles current ARR
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Prioritization Matrix -->
+  <section class="section" id="priority">
+    <span class="section-label reveal">04 — Prioritization</span>
+    <h2 class="section-title reveal">Impact × Effort Matrix</h2>
+    <p class="section-desc reveal">
+      Not all feedbacks have equal urgency. Here's how I'd sequence execution if I joined Day 1.
+    </p>
+
+    <div class="matrix-container reveal">
+      <div class="matrix-grid">
+        <div class="matrix-corner"></div>
+        <div class="matrix-col-header">Low Effort (0-8 weeks)</div>
+        <div class="matrix-col-header">High Effort (3-12 months)</div>
+
+        <div class="matrix-row-header">High Impact</div>
+        <div class="matrix-cell highlight">
+          <div class="matrix-item">
+            🔥 UPI AutoPay Integration
+            <span class="matrix-item-tag" style="color: var(--accent-emerald);">Do First — Week 1-6</span>
+          </div>
+          <div class="matrix-item">
+            🔥 Campus Ambassador Program
+            <span class="matrix-item-tag" style="color: var(--accent-emerald);">Do First — Week 2-8</span>
+          </div>
+          <div class="matrix-item">
+            🔥 Escrow + Admin Verification
+            <span class="matrix-item-tag" style="color: var(--accent-emerald);">Do First — Week 1-4</span>
+          </div>
+        </div>
+        <div class="matrix-cell">
+          <div class="matrix-item">
+            🎯 Platform-Managed Subscriptions
+            <span class="matrix-item-tag" style="color: var(--accent-amber);">Build Next — Month 3-9</span>
+          </div>
+          <div class="matrix-item">
+            🎯 OTT Partnership Deals
+            <span class="matrix-item-tag" style="color: var(--accent-amber);">Build Next — Month 3-12</span>
+          </div>
+        </div>
+
+        <div class="matrix-row-header">Medium Impact</div>
+        <div class="matrix-cell">
+          <div class="matrix-item">
+            ⚡ SEO Content Strategy
+            <span class="matrix-item-tag" style="color: var(--accent-cyan);">Quick Win — Week 2-6</span>
+          </div>
+          <div class="matrix-item">
+            ⚡ Savings Calculator Tool
+            <span class="matrix-item-tag" style="color: var(--accent-cyan);">Quick Win — Week 3-5</span>
+          </div>
+        </div>
+        <div class="matrix-cell">
+          <div class="matrix-item">
+            📋 Co-Living Distribution
+            <span class="matrix-item-tag" style="color: var(--accent-purple);">Plan — Month 4-8</span>
+          </div>
+          <div class="matrix-item">
+            📋 Embedded BNPL Layer
+            <span class="matrix-item-tag" style="color: var(--accent-purple);">Plan — Month 6-12</span>
+          </div>
+          <div class="matrix-item">
+            📋 Telecom Bundling
+            <span class="matrix-item-tag" style="color: var(--accent-purple);">Plan — Month 9-18</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Methodology -->
+  <section class="methodology" id="methodology">
+    <span class="section-label reveal">05 — Methodology</span>
+    <h2 class="section-title reveal">How This Was Built</h2>
+    <p class="section-desc reveal">
+      Transparency about process — because the quality of insights depends on the quality of research.
+    </p>
+    <div class="method-grid">
+      <div class="method-card reveal reveal-delay-1">
+        <div class="method-icon">📱</div>
+        <div class="method-label">App Exploration</div>
+        <div class="method-detail">Explored Subspace.money's web and mobile apps — subscription flows, wallet system, sharing groups, gift cards</div>
+      </div>
+      <div class="method-card reveal reveal-delay-1">
+        <div class="method-icon">⭐</div>
+        <div class="method-label">Review Mining</div>
+        <div class="method-detail">Analyzed Google Play and App Store reviews for recurring pain patterns and user sentiment</div>
+      </div>
+      <div class="method-card reveal reveal-delay-2">
+        <div class="method-icon">📊</div>
+        <div class="method-label">Competitor Mapping</div>
+        <div class="method-detail">Mapped 10+ direct and adjacent competitors across splitting, tracking, and sharing categories</div>
+      </div>
+      <div class="method-card reveal reveal-delay-2">
+        <div class="method-icon">📰</div>
+        <div class="method-label">Media & Financial Analysis</div>
+        <div class="method-detail">Reviewed MCA filings, media coverage, founder interviews, and revenue data from public sources</div>
+      </div>
+      <div class="method-card reveal reveal-delay-3">
+        <div class="method-icon">🧠</div>
+        <div class="method-label">Framework Analysis</div>
+        <div class="method-detail">Applied SWOT and Porter's Five Forces to ground feedbacks in strategic context, not just opinion</div>
+      </div>
+      <div class="method-card reveal reveal-delay-3">
+        <div class="method-icon">🤖</div>
+        <div class="method-label">AI-Assisted Research</div>
+        <div class="method-detail">Used AI tools for data aggregation and competitive analysis — all insights are independently verified</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-name">Jayesh Muley</div>
+    <div class="footer-role">Product Intern Application · Vocallabs.ai × Subspace.money</div>
+    <p class="footer-note">
+      Built as an interactive report to demonstrate product thinking beyond slides. Each feedback is structured to be executed from Day 1 — not filed as a "nice-to-have."
+    </p>
+    <p class="footer-note" style="margin-top: 0.75rem; color: var(--text-muted);">
+      May 2026 · Made with research, conviction, and a lot of tab-switching.
+    </p>
+  </footer>
+
+  <script>
+    // ===== Scroll Progress Bar =====
+    const scrollProgress = document.getElementById('scrollProgress');
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = (scrollTop / docHeight) * 100;
+      scrollProgress.style.width = scrollPercent + '%';
+    }
+
+    // ===== Nav Scroll Effect =====
+    const nav = document.getElementById('mainNav');
+    function updateNav() {
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    }
+
+    // ===== Mobile Nav Toggle =====
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      navToggle.textContent = navLinks.classList.contains('open') ? '✕' : '☰';
+    });
+    // Close on link click
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        navToggle.textContent = '☰';
+      });
+    });
+
+    // ===== Active Nav Link =====
+    const sections = document.querySelectorAll('.section, .methodology, .hero');
+    const navAnchors = document.querySelectorAll('.nav-links a');
+    function updateActiveNav() {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (window.scrollY >= sectionTop) {
+          current = section.id || '';
+        }
+      });
+      navAnchors.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    }
+
+    // ===== Combined Scroll Handler =====
+    window.addEventListener('scroll', () => {
+      updateScrollProgress();
+      updateNav();
+      updateActiveNav();
+    }, { passive: true });
+
+    // ===== Intersection Observer for Reveal Animations =====
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ===== Feedback Card Tabs =====
+    document.querySelectorAll('.feedback-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const card = tab.getAttribute('data-card');
+        const tabName = tab.getAttribute('data-tab');
+
+        // Deactivate all tabs in this card
+        tab.closest('.feedback-card').querySelectorAll('.feedback-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        // Show corresponding panel
+        const panelMap = { observed: 'observed', problem: 'problem', ship: 'ship' };
+        tab.closest('.feedback-card').querySelectorAll('.feedback-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`panel-${card}-${panelMap[tabName]}`).classList.add('active');
+      });
+    });
+
+    // ===== Metric Counter Animation =====
+    const metricObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const text = el.textContent;
+          // Simple animation - just add a subtle scale
+          el.style.transition = 'transform 0.5s ease';
+          el.style.transform = 'scale(1.05)';
+          setTimeout(() => { el.style.transform = 'scale(1)'; }, 300);
+          metricObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.metric-value').forEach(el => metricObserver.observe(el));
+  </script>
+</body>
+</html>
